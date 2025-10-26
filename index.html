@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Text to Video Generator 💖</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #ffd6e8, #ffe6f2);
+      color: #4a4a4a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      text-align: center;
+      color: #ff4f9a;
+      margin-top: 30px;
+      font-size: 2.5rem;
+      text-shadow: 0 0 10px #ffc1dc;
+    }
+
+    p {
+      text-align: center;
+      margin: 0 auto 20px;
+      width: 85%;
+      color: #555;
+      font-size: 1rem;
+    }
+
+    textarea {
+      display: block;
+      width: 80%;
+      margin: 20px auto;
+      height: 150px;
+      padding: 15px;
+      border: 2px solid #ffc1dc;
+      border-radius: 12px;
+      background: #fffafc;
+      font-size: 16px;
+      outline: none;
+      resize: none;
+      transition: 0.3s;
+    }
+
+    textarea:focus {
+      border-color: #ff84b7;
+      box-shadow: 0 0 10px #ffb6d9;
+    }
+
+    button {
+      display: block;
+      margin: 20px auto;
+      padding: 12px 25px;
+      background-color: #ff6fa1;
+      color: white;
+      border: none;
+      border-radius: 25px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 4px 10px rgba(255, 105, 180, 0.4);
+    }
+
+    button:hover {
+      background-color: #ff4f9a;
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #ff9ecf;
+    }
+
+    #loading {
+      display: none;
+      text-align: center;
+      font-size: 18px;
+      color: #888;
+    }
+
+    #result {
+      text-align: center;
+      margin-top: 30px;
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+    }
+
+    #result.visible {
+      opacity: 1;
+    }
+
+    video {
+      max-width: 90%;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+      animation: glowFade 2s ease-in-out;
+    }
+
+    @keyframes glowFade {
+      0% {
+        opacity: 0;
+        transform: scale(0.9);
+        box-shadow: 0 0 0px rgba(255, 182, 193, 0.5);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 25px rgba(255, 182, 193, 0.8);
+      }
+    }
+
+    .error {
+      color: red;
+      text-align: center;
+    }
+
+    /* Floating hearts animation */
+    .heart {
+      position: fixed;
+      bottom: -10px;
+      color: #ff7bac;
+      font-size: 20px;
+      animation: float 6s ease-in infinite;
+      opacity: 0.8;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0.8;
+      }
+      50% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>💖 Text to Video Generator 💖</h1>
+  <p>Turn your heartfelt words into a dreamy short video ✨ (Demo version using mock API)</p>
+  <textarea id="textInput" placeholder="Type something cute... like 'I love you endlessly 😭💞'"></textarea>
+  <button onclick="generateVideo()">Generate Video 🎬</button>
+  <div id="loading">Generating your cute video... please wait 💫</div>
+  <div id="result"></div>
+
+  <script>
+    // Floating hearts generator
+    setInterval(() => {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.innerHTML = "💖";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.animationDuration = 3 + Math.random() * 3 + "s";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 6000);
+    }, 500);
+
+    async function generateVideo() {
+      const text = document.getElementById('textInput').value.trim();
+      const resultDiv = document.getElementById('result');
+      const loading = document.getElementById('loading');
+
+      if (!text) {
+        resultDiv.innerHTML = '<p class="error">Please type something first 😭💞</p>';
+        resultDiv.classList.remove('visible');
+        return;
+      }
+
+      loading.style.display = 'block';
+      resultDiv.innerHTML = '';
+      resultDiv.classList.remove('visible');
+
+      try {
+        const response = await fetch('https://httpbin.org/post', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        });
+
+        if (!response.ok) throw new Error('Video generation failed 😭');
+
+        const mockVideoUrl = 'https://samplelib.com/lib/preview/mp4/sample-5s.mp4';
+
+        loading.style.display = 'none';
+        resultDiv.innerHTML = `
+          <p>✨ Your magical video is ready! ✨</p>
+          <video controls>
+            <source src="${mockVideoUrl}" type="video/mp4">
+            Your browser does not support videos.
+          </video>
+        `;
+        // Add fade-in effect
+        setTimeout(() => resultDiv.classList.add('visible'), 100);
+      } catch (error) {
+        loading.style.display = 'none';
+        resultDiv.innerHTML = '<p class="error">Error: ' + error.message + '</p>';
+        resultDiv.classList.remove('visible');
+      }
+    }
+  </script>
+</body>
+</html>
